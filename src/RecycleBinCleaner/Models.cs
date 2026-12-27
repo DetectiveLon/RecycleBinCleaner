@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace BinScope
+namespace RecycleBinCleaner
 {
     /// <summary>One deleted entry inside a Recycle Bin folder, rebuilt from its $I metadata file and $R payload.</summary>
     internal sealed class BinItem
@@ -12,7 +12,7 @@ namespace BinScope
         public string Kind = "";           // File, Folder, ?
         public long Size;
         public DateTime? DeletedAt;
-        public string Note = "";           // "payload missing", "no $I metadata"
+        public string Note = "";           // "payload missing (was ...)", "no $I metadata"
         public string PayloadPath;         // $R path when present
         public string MetadataPath;        // $I path when present
         public bool HasPayload;

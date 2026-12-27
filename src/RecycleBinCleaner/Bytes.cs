@@ -1,6 +1,6 @@
 using System;
 
-namespace BinScope
+namespace RecycleBinCleaner
 {
     internal static class Bytes
     {

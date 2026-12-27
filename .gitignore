@@ -5,5 +5,5 @@ publish/
 *.user
 
 # The shipped exe lives next to the source on the drive, not in git (use Releases)
+/RecycleBinCleaner.exe
 /BinScope.exe
-/BinScope.pdb

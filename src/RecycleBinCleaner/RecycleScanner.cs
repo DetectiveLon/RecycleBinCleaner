@@ -5,7 +5,7 @@ using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32;
 
-namespace BinScope
+namespace RecycleBinCleaner
 {
     internal static class RecycleScanner
     {
@@ -35,7 +35,7 @@ namespace BinScope
                     if (key == null) return map;
                     foreach (var name in key.GetSubKeyNames())
                     {
-                        if (!name.StartsWith("S-1-5-21-", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!Guard.IsUserSid(name)) continue;
                         using (var sub = key.OpenSubKey(name))
                         {
                             var path = sub != null ? sub.GetValue("ProfileImagePath") as string : null;
@@ -73,7 +73,9 @@ namespace BinScope
                     foreach (var sidDir in sids)
                     {
                         var sid = sidDir.Name;
-                        if (!sid.StartsWith("S-1-", StringComparison.OrdinalIgnoreCase)) continue;
+                        // Only real user SID folders (S-1-5-21-...). System SIDs such as S-1-5-18 are never shown or touched.
+                        if (!Guard.IsUserSid(sid)) continue;
+                        if (!Guard.IsBinFolderPath(sidDir.FullName)) continue;
 
                         var f = new BinFolder
                         {
@@ -231,6 +233,7 @@ namespace BinScope
                     {
                         try
                         {
+                            // Never walk through junctions or symlinks.
                             if ((sub.Attributes & FileAttributes.ReparsePoint) != 0) continue;
                         }
                         catch { continue; }

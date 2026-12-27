@@ -3,26 +3,41 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace BinScope
+namespace RecycleBinCleaner
 {
     /// <summary>Lazy file tree over a deleted folder's $R payload, so hidden bins can be inspected without Explorer.</summary>
     internal sealed class ContentsForm : Form
     {
         private readonly TreeView _tree = new TreeView();
+        private readonly Label _head = new Label();
 
         public ContentsForm(string payloadPath, string originalPath)
         {
-            Text = "Contents of " + originalPath;
+            Text = "Contents - " + originalPath;
             Font = new Font("Segoe UI", 9F);
             StartPosition = FormStartPosition.CenterParent;
             MinimumSize = new Size(520, 380);
             Size = new Size(820, 600);
+            BackColor = Theme.Window;
+            ForeColor = Theme.Text;
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            Theme.DarkenTitleBar(this);
 
+            _head.Dock = DockStyle.Top;
+            _head.Height = 44;
+            _head.Padding = new Padding(14, 10, 14, 4);
+            _head.BackColor = Theme.Surface;
+            _head.ForeColor = Theme.Muted;
+            _head.AutoEllipsis = true;
+            _head.UseMnemonic = false;
+            _head.Text = originalPath;
+
+            Theme.StyleTree(_tree);
             _tree.Dock = DockStyle.Fill;
-            _tree.HideSelection = false;
             _tree.BeforeExpand += OnBeforeExpand;
 
             Controls.Add(_tree);
+            Controls.Add(_head);
 
             var root = new TreeNode(string.IsNullOrEmpty(originalPath) ? payloadPath : originalPath) { Tag = payloadPath };
             Fill(root, payloadPath);
@@ -49,7 +64,7 @@ namespace BinScope
             }
             foreach (var f in files)
             {
-                node.Nodes.Add(new TreeNode(f.Name + "   (" + MainForm.Fmt(f.Length) + ")") { Tag = f.FullName });
+                node.Nodes.Add(new TreeNode(f.Name + "   (" + Bytes.Fmt(f.Length) + ")") { Tag = f.FullName });
             }
         }
 

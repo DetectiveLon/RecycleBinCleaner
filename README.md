@@ -2,7 +2,7 @@
 
 Finds and cleans the Recycle Bin folders that Windows hides from you, and shows how much space they are holding.
 
-![Recycle Bin Cleaner in dark mode](docs/screenshot.png)
+![Recycle Bin Cleaner in dark mode]
 
 ## The problem
 

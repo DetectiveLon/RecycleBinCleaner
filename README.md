@@ -21,12 +21,14 @@ Recycle Bin Cleaner lists every SID folder on every fixed and removable drive, t
 1. Double-click `RecycleBinCleaner.exe`. Windows asks for administrator rights, which are needed to read the SID folders of other accounts and old installs.
 2. It scans all fixed and removable drives and lists the bin folders it found, biggest first.
    - **What it is** tells you what each row is: `Orphan (hidden)`, `Other account (hidden)`, or `Yours (visible)`.
+   - The Account column shows `You`, `Other account`, or `Unknown` — never a username.
    - The top line sums hidden folders and your own Recycle Bin, and says whether the app is running as administrator.
+   - Press **F5** or click **Refresh** to rescan.
 3. Click a folder to see its deleted items on the right: name, kind, real size on disk, deletion date, note, and original path.
    - A row noted `payload missing (was 15 GB)` is a leftover `$I` metadata stub whose file content is already gone. It takes a few hundred bytes; `was 15 GB` is only what the file used to weigh. Windows leaves many of these behind, so do not count them as freed space.
    - `no $I metadata` means the `$R` payload has no readable `$I` file, so the original name and date are unknown.
 4. **Open folder in Explorer** opens your own bin folder in File Explorer. Windows does not let a normal Explorer window open other SIDs, so for those use **Browse contents**, a file tree inside the app.
-5. **Delete selected item** removes one entry (its `$R` payload and `$I` metadata). **Delete hidden folder** removes a whole orphan or other-account folder; **Empty my Recycle Bin** clears your own bin on that drive and keeps the bin folder itself. Every delete asks for confirmation, the safe button is the default, and deletion is permanent.
+5. **Delete selected item** removes one entry (its `$R` payload and `$I` metadata). **Delete hidden folder** removes a whole orphan or other-account folder; **Empty my Recycle Bin** clears your own bin on that drive and keeps the bin folder itself. Folder deletions list the three largest items and how many are left. Every delete asks for confirmation, the safe button is the default, and deletion is permanent.
 
 ## Safety
 
@@ -40,6 +42,12 @@ Deleting recycle-bin folders by hand is easy to get wrong. The app enforces thes
 - Nothing is deleted without a confirmation dialog that names the item, its size, and the drive.
 
 The app cannot recover files. Once deleted, they are gone.
+
+## Privacy
+
+- The app runs entirely on your PC and makes no network requests.
+- It does not display account names: the Account column shows `You`, `Other account`, or `Unknown`.
+- It writes no files, settings, or logs. The only thing it changes is what you explicitly delete inside a Recycle Bin folder.
 
 ## Portability
 

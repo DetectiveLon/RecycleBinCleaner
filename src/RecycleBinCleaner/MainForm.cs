@@ -181,6 +181,16 @@ namespace RecycleBinCleaner
                 }
                 catch { }
             };
+            KeyPreview = true;
+            KeyDown += async (s, e) =>
+            {
+                if (e.KeyCode == Keys.F5)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    await ScanAsync();
+                }
+            };
             Shown += async (s, e) => await ScanAsync();
         }
 
@@ -212,6 +222,13 @@ namespace RecycleBinCleaner
         private static string Fmt(long bytes)
         {
             return Bytes.Fmt(bytes);
+        }
+
+        private static string AccountLabel(BinFolder f)
+        {
+            if (f.IsCurrentUser) return "You";
+            if (f.IsKnownAccount) return "Other account";
+            return "Unknown";
         }
 
         // ---------- scan ----------
@@ -282,7 +299,7 @@ namespace RecycleBinCleaner
                     string status = f.IsCurrentUser ? "Yours (visible)" : f.IsKnownAccount ? "Other account (hidden)" : "Orphan (hidden)";
                     int row = _folders.Rows.Add(
                         f.Drive,
-                        f.Account,
+                        AccountLabel(f),
                         status,
                         Fmt(f.TotalBytes),
                         f.Items.Count,
@@ -346,7 +363,7 @@ namespace RecycleBinCleaner
 
             string headline;
             if (f.IsCurrentUser) headline = "Your Recycle Bin (visible in Explorer).";
-            else if (f.IsKnownAccount) headline = "Recycle Bin of another account on this PC ('" + f.Account + "'). Explorer hides it from you.";
+            else if (f.IsKnownAccount) headline = "Recycle Bin of another account on this PC. Explorer hides it from you.";
             else headline = "Orphan folder from another Windows install. Explorer cannot see it.";
 
             string hint = f.IsCurrentUser
@@ -395,6 +412,16 @@ namespace RecycleBinCleaner
                 form.ShowDialog(this);
         }
 
+        private string DeletePreview(BinFolder f)
+        {
+            if (f.Items.Count == 0) return "";
+            var lines = f.Items.Take(3)
+                .Select(i => "  - " + (string.IsNullOrEmpty(i.OriginalPath) ? i.Name : i.OriginalPath) + "  (" + Fmt(i.Size) + ")");
+            var text = string.Join("\r\n", lines);
+            if (f.Items.Count > 3) text += "\r\n  ... and " + (f.Items.Count - 3) + " more item(s)";
+            return text + "\r\n\r\n";
+        }
+
         private async Task DeleteFolderAsync()
         {
             var f = SelectedFolder();
@@ -402,6 +429,7 @@ namespace RecycleBinCleaner
 
             bool keep = f.IsCurrentUser;
             string title = keep ? "Empty Your Recycle Bin" : "Delete Hidden Folder";
+            string preview = DeletePreview(f);
             string message;
             if (keep)
             {
@@ -412,8 +440,8 @@ namespace RecycleBinCleaner
             else if (f.IsKnownAccount)
             {
                 message = string.Format(
-                    "Delete the Recycle Bin folder of another account on this PC ('{0}')?\r\n\r\n{1} item(s), {2} will be freed on drive {3}.\r\n{4}\r\n\r\nThat account's deleted files will be removed for good. This cannot be undone.",
-                    f.Account, f.Items.Count, Fmt(f.TotalBytes), f.Drive, f.Path);
+                    "Delete the Recycle Bin folder of another account on this PC?\r\n\r\n{0} item(s), {1} will be freed on drive {2}.\r\n{3}\r\n\r\nThat account's deleted files will be removed for good. This cannot be undone.",
+                    f.Items.Count, Fmt(f.TotalBytes), f.Drive, f.Path);
             }
             else
             {
@@ -422,7 +450,7 @@ namespace RecycleBinCleaner
                     f.Items.Count, Fmt(f.TotalBytes), f.Drive, f.Path);
             }
 
-            if (!ConfirmDialog.Confirm(this, title, message, "Delete permanently")) return;
+            if (!ConfirmDialog.Confirm(this, title, preview + message, "Delete permanently")) return;
 
             long freed = f.TotalBytes;
             int count = f.Items.Count;

@@ -1,0 +1,9 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+
+# The shipped exe lives next to the source on the drive, not in git (use Releases)
+/BinScope.exe
+/BinScope.pdb
